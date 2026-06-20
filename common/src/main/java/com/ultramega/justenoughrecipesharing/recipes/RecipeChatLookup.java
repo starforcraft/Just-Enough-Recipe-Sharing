@@ -2,7 +2,7 @@ package com.ultramega.justenoughrecipesharing.recipes;
 
 import java.util.UUID;
 
-import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.client.GuiMessage;
 import org.jspecify.annotations.Nullable;
 
 public interface RecipeChatLookup {
@@ -11,4 +11,7 @@ public interface RecipeChatLookup {
 
     @Nullable
     Integer jers$getSpacerIndexFromBottom(GuiMessage.Line line);
+
+    @Nullable
+    GuiMessage jers$getMessageForLine(GuiMessage.Line line);
 }

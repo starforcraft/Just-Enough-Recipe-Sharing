@@ -20,7 +20,7 @@ import static com.ultramega.justenoughrecipesharing.Constants.MOD_ID;
 public class ModInitializerImpl {
     public ModInitializerImpl(final IEventBus eventBus, final ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, ConfigImpl.INSTANCE.getSpec());
-        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+        if (FMLEnvironment.dist == Dist.CLIENT) {
             modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         }
 
@@ -31,10 +31,15 @@ public class ModInitializerImpl {
         final PayloadRegistrar registrar = event.registrar(MOD_ID);
 
         registrar.playBidirectional(
-            ShareRecipePacket.TYPE,
-            ShareRecipePacket.STREAM_CODEC,
-            (packet, ctx) -> ShareRecipePacket.handleServer(packet, ctx.player(),null),
-            (packet, ctx) -> ShareRecipePacket.handleClient(packet, ctx::player)
+                ShareRecipePacket.TYPE,
+                ShareRecipePacket.STREAM_CODEC,
+                (packet, ctx) -> {
+                    if (ctx.flow().isServerbound()) {
+                        ShareRecipePacket.handleServer(packet, ctx.player(), null);
+                    } else {
+                        ShareRecipePacket.handleClient(packet, ctx::player);
+                    }
+                }
         );
     }
 }

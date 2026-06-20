@@ -1,6 +1,6 @@
 package com.ultramega.justenoughrecipesharing;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,7 +12,7 @@ public class Constants {
     private Constants() {
     }
 
-    public static Identifier modLoc(final String path) {
-        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    public static ResourceLocation modLoc(final String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 }

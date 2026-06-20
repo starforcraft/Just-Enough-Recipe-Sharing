@@ -27,18 +27,18 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 import static com.ultramega.justenoughrecipesharing.network.FuelPayload.encodeFuel;
 
-public record ShareRecipePacket(Identifier recipeTypeUid, Tag recipeTag, List<FocusPayload> focuses, String sharerName) implements CustomPacketPayload {
+public record ShareRecipePacket(ResourceLocation recipeTypeUid, Tag recipeTag, List<FocusPayload> focuses, String sharerName) implements CustomPacketPayload {
     public static final Type<ShareRecipePacket> TYPE = new Type<>(Constants.modLoc("share_recipe_data"));
 
     public static final StreamCodec<ByteBuf, ShareRecipePacket> STREAM_CODEC = StreamCodec.composite(
-        Identifier.STREAM_CODEC, ShareRecipePacket::recipeTypeUid,
+        ResourceLocation.STREAM_CODEC, ShareRecipePacket::recipeTypeUid,
         ByteBufCodecs.TAG, ShareRecipePacket::recipeTag,
         FocusPayload.STREAM_CODEC.apply(ByteBufCodecs.list()), ShareRecipePacket::focuses,
         ByteBufCodecs.stringUtf8(16), ShareRecipePacket::sharerName,
@@ -61,7 +61,7 @@ public record ShareRecipePacket(Identifier recipeTypeUid, Tag recipeTag, List<Fo
     @Nullable
     public static <T> ShareRecipePacket encode(final IJeiHelpers jeiHelpers,
                                                final IRecipeCategory<T> category,
-                                               final Identifier recipeTypeUid,
+                                               final ResourceLocation recipeTypeUid,
                                                final T recipe,
                                                final List<FocusPayload> focuses,
                                                @Nullable final Player player) {

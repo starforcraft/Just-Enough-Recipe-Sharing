@@ -12,11 +12,11 @@ import mezz.jei.api.gui.buttons.IIconButtonController;
 import mezz.jei.api.recipe.advanced.IRecipeButtonControllerFactory;
 import mezz.jei.api.registration.IAdvancedRegistration;
 import mezz.jei.common.Internal;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 @JeiPlugin
 public class JeiRecipeSharingPlugin implements IModPlugin {
-    private static final Identifier UID = Constants.modLoc("jei_plugin");
+    private static final ResourceLocation UID = Constants.modLoc("jei_plugin");
 
     @Override
     public void registerAdvanced(final IAdvancedRegistration registration) {
@@ -29,7 +29,7 @@ public class JeiRecipeSharingPlugin implements IModPlugin {
     }
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         return UID;
     }
 

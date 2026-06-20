@@ -22,7 +22,7 @@ import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.vanilla.IJeiFuelingRecipe;
 import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.common.Internal;
@@ -57,12 +57,12 @@ public final class ClientRecipeShareManager {
             final IJeiHelpers jeiHelpers = runtime.getJeiHelpers();
             final IRecipeManager recipeManager = runtime.getRecipeManager();
             final ICodecHelper codecHelper = runtime.getJeiHelpers().getCodecHelper();
-            final Optional<IRecipeType<?>> recipeTypeOpt = runtime.getJeiHelpers().getRecipeType(payload.recipeTypeUid());
+            final Optional<RecipeType<?>> recipeTypeOpt = runtime.getJeiHelpers().getRecipeType(payload.recipeTypeUid());
             if (recipeTypeOpt.isEmpty()) {
                 return;
             }
 
-            final IRecipeType<?> recipeType = recipeTypeOpt.get();
+            final RecipeType<?> recipeType = recipeTypeOpt.get();
             final IRecipeCategory<?> category = recipeManager.getRecipeCategory(recipeType);
             final Object recipe;
 

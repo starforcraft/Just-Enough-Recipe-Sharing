@@ -11,10 +11,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.GuiMessage;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
@@ -29,6 +28,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ChatComponent.class)
 public abstract class ChatComponentMixin implements RecipeChatLookup {
     @Unique
+    private final Map<GuiMessage.Line, GuiMessage> jers$messageByLine = new IdentityHashMap<>();
+
+    @Unique
+    @Override
+    @Nullable
+    public GuiMessage jers$getMessageForLine(final GuiMessage.Line line) {
+        return this.jers$messageByLine.get(line);
+    }
+
+    @Unique
     @Nullable
     private JersPendingSpacer jers$pendingSpacer;
 
@@ -42,21 +51,16 @@ public abstract class ChatComponentMixin implements RecipeChatLookup {
     @Final
     private List<GuiMessage.Line> trimmedMessages;
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;"
-        + "IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", at = @At("HEAD"))
-    private void jers$captureGuiGraphics(final CallbackInfo ci, final @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
+    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIZ)V", at = @At("HEAD"))
+    private void jers$captureGuiGraphics(GuiGraphics guiGraphics, int tickCount,
+                                         int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
         ClientChatRecipeInteraction.beginFrame();
-        ClientDrawRecipeInChat.beginFrame(graphics);
+        ClientDrawRecipeInChat.beginFrame(guiGraphics);
     }
 
-    @Inject(method = "captureClickableText", at = @At("HEAD"))
-    private void jers$noGraphics(final CallbackInfo ci) {
-        ClientDrawRecipeInChat.endFrame();
-    }
-
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;"
-        + "IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", at = @At("TAIL"))
-    private void jers$finishRenderState(final CallbackInfo ci) {
+    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIZ)V", at = @At("TAIL"))
+    private void jers$finishRender(GuiGraphics guiGraphics, int tickCount,
+                                   int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
         ClientDrawRecipeInChat.endFrame();
     }
 
@@ -110,27 +114,31 @@ public abstract class ChatComponentMixin implements RecipeChatLookup {
         }
 
         final GuiMessage.Line originalEnd = this.trimmedMessages.get(endIndex);
-        this.trimmedMessages.set(endIndex, new GuiMessage.Line(originalEnd.parent(), originalEnd.content(), false));
+        this.trimmedMessages.set(endIndex, new GuiMessage.Line(
+                originalEnd.addedTime(), originalEnd.content(), originalEnd.tag(), false));
 
         // Insert spacers at the front so they are BELOW the text visually
         // Index 0 is the bottom-most line
         for (int spacerIndexFromBottom = pending.spacerLines() - 1; spacerIndexFromBottom >= 0; spacerIndexFromBottom--) {
             final boolean isBottomMostSpacer = spacerIndexFromBottom == 0;
 
-            final GuiMessage.Line spacerLine = new GuiMessage.Line(message, FormattedCharSequence.EMPTY, isBottomMostSpacer);
+            final GuiMessage.Line spacerLine = new GuiMessage.Line(
+                    message.addedTime(), FormattedCharSequence.EMPTY, null, isBottomMostSpacer);
 
             this.trimmedMessages.addFirst(spacerLine);
             this.jers$spacerIndexFromBottom.put(spacerLine, spacerIndexFromBottom);
+            this.jers$messageByLine.put(spacerLine, message);
         }
 
         while (this.trimmedMessages.size() > 100) {
             final GuiMessage.Line removed = this.trimmedMessages.removeLast();
             this.jers$spacerIndexFromBottom.remove(removed);
+            this.jers$messageByLine.remove(removed);
         }
 
         this.jers$recipesByMessage.keySet().removeIf(msg -> {
             for (final GuiMessage.Line line : this.trimmedMessages) {
-                if (line.parent() == msg) {
+                if (this.jers$messageByLine.get(line) == msg) {
                     return false;
                 }
             }

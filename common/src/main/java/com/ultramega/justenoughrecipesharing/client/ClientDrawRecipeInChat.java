@@ -9,24 +9,24 @@ import java.util.Set;
 import java.util.UUID;
 
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
+import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 public final class ClientDrawRecipeInChat {
     @Nullable
-    private static GuiGraphicsExtractor graphics = null;
+    private static GuiGraphics graphics = null;
     private static final Set<GuiMessage> DRAWN_THIS_FRAME = Collections.newSetFromMap(new IdentityHashMap<>());
 
     private ClientDrawRecipeInChat() {
     }
 
-    public static void beginFrame(@Nullable final GuiGraphicsExtractor graphicsExtractor) {
-        graphics = graphicsExtractor;
+    public static void beginFrame(@Nullable final GuiGraphics guiGraphics) {
+        graphics = guiGraphics;
         DRAWN_THIS_FRAME.clear();
     }
 
@@ -53,11 +53,12 @@ public final class ClientDrawRecipeInChat {
         if (spacerIndexFromBottom == null) {
             return;
         }
-        final GuiMessage message = line.parent();
+        final GuiMessage message = lookup.jers$getMessageForLine(line);
+        if (message == null) return;
         if (!DRAWN_THIS_FRAME.add(message)) {
             return;
         }
-        final UUID id = lookup.jers$getRecipeId(line.parent());
+        final UUID id = lookup.jers$getRecipeId(message);
         if (id == null) {
             return;
         }
@@ -81,7 +82,7 @@ public final class ClientDrawRecipeInChat {
         final double scale = mc.options.chatScale().get();
 
         final int visibleHeight = Mth.floor((float) ((InvokerChatComponent) mc.gui.getChat()).jers$getHeight() / (float) scale);
-        final int chatBottom = Mth.floor((float) (graphics.guiHeight() - 40) / (float) scale);
+        final int chatBottom = Mth.floor((float) (Minecraft.getInstance().getWindow().getGuiScaledHeight() - 40) / (float) scale);
         final int chatTop = chatBottom - visibleHeight;
 
         final int clipLeft = -4;

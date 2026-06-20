@@ -7,13 +7,12 @@ import java.util.function.Supplier;
 
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public <T extends CustomPacketPayload> void sendPacketToServer(final T packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        PacketDistributor.sendToServer(packet);
     }
 
     @Override

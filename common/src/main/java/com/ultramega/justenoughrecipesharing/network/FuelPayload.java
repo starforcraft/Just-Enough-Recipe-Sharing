@@ -17,7 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -35,7 +35,7 @@ public record FuelPayload(List<ItemStack> inputs, int burnTime) {
 
     @Nullable
     public static ShareRecipePacket encodeFuel(final IJeiHelpers jeiHelpers,
-                                               final Identifier recipeTypeUid,
+                                               final ResourceLocation recipeTypeUid,
                                                final IJeiFuelingRecipe recipe,
                                                final List<FocusPayload> focuses,
                                                @Nullable final Player player) {
@@ -79,8 +79,7 @@ public record FuelPayload(List<ItemStack> inputs, int burnTime) {
         }
 
         final Codec<ITypedIngredient<ItemStack>> itemStackCodec = codecHelper.getTypedIngredientCodec(VanillaTypes.ITEM_STACK);
-        final ListTag inputsTag = fuelData.getList(INPUTS_KEY)
-            .orElseThrow(() -> new IllegalStateException("Missing or invalid '" + INPUTS_KEY + "' list"));
+        final ListTag inputsTag = fuelData.getList(INPUTS_KEY, Tag.TAG_COMPOUND);
 
         final List<ItemStack> inputs = new ArrayList<>(inputsTag.size());
         for (final Tag inputTag : inputsTag) {
@@ -93,8 +92,7 @@ public record FuelPayload(List<ItemStack> inputs, int burnTime) {
             inputs.add(stack);
         }
 
-        final int burnTime = fuelData.getInt(BURN_TIME_KEY)
-            .orElseThrow(() -> new IllegalStateException("Missing or invalid '" + BURN_TIME_KEY + "' value"));
+        final int burnTime = fuelData.getInt(BURN_TIME_KEY);
         return new FuelPayload(List.copyOf(inputs), burnTime);
     }
 
@@ -102,6 +100,6 @@ public record FuelPayload(List<ItemStack> inputs, int burnTime) {
         if (!(tag instanceof CompoundTag compound)) {
             return false;
         }
-        return compound.getString(KIND_KEY).isPresent() && KIND_FUEL.equals(compound.getString(KIND_KEY).get());
+        return compound.contains(KIND_KEY) && KIND_FUEL.equals(compound.getString(KIND_KEY));
     }
 }
