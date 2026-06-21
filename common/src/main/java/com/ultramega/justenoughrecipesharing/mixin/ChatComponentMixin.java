@@ -72,14 +72,10 @@ public abstract class ChatComponentMixin implements RecipeChatLookup {
         if (id == null) {
             return;
         }
-        final ClientRecipeShareManager.SharedRecipeDrawable<?> shared = ClientRecipeShareManager.get(id);
-        if (shared == null) {
-            return;
-        }
 
         this.jers$recipesByMessage.put(message, id);
 
-        final int recipeHeight = shared.drawable().getRect().getHeight();
+        final int recipeHeight = ClientRecipeShareManager.getRecipeHeight(id);
         final int padding = 4;
         final int lineHeight = this.getLineHeight();
         final int spacerLines = Mth.ceil((recipeHeight + padding) / (float) lineHeight);

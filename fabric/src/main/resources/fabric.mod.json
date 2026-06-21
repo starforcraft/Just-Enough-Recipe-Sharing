@@ -26,6 +26,9 @@
     ],
     "modmenu": [
       "com.ultramega.justenoughrecipesharing.fabric.ModMenuApiImpl"
+    ],
+    "emi": [
+      "com.ultramega.justenoughrecipesharing.emi.EmiRecipeSharePlugin"
     ]
   },
   "custom": {
@@ -37,16 +40,18 @@
     }
   },
   "mixins": [
-    "justenoughrecipesharing.mixins.json"
+    "justenoughrecipesharing.mixins.json",
+    "justenoughrecipesharing.fabric.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": "*",
     "minecraft": "~${minecraft_version}",
-    "jei": ">=${jei_version_min}",
     "java": ">=${java_version}"
   },
   "suggests": {
-    "modmenu": "*"
+    "modmenu": "*",
+    "jei": ">=${jei_version_min}",
+    "emi": "*"
   }
 }

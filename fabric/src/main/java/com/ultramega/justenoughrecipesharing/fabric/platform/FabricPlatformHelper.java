@@ -30,4 +30,9 @@ public class FabricPlatformHelper implements IPlatformHelper {
     public Supplier<Config> getConfig() {
         return ConfigImpl::get;
     }
+
+    @Override
+    public boolean isModLoaded(final String modId) {
+        return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(modId);
+    }
 }

@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ultramega.justenoughrecipesharing.neoforge.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "WidgetGroupAccessorMixin"
+  ],
+  "client": [
+    "EmiRecipeScreenNeoMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

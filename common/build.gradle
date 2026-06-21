@@ -24,6 +24,7 @@ dependencies {
     annotationProcessor "io.github.llamalad7:mixinextras-common:0.3.5"
 
     implementation "mezz.jei:jei-${jei_minecraft}-common:${jei_version}"
+    compileOnly "dev.emi:emi-xplat-mojmap:${emi_version}"
 }
 
 configurations {

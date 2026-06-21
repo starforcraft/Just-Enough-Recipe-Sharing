@@ -88,14 +88,16 @@ public record ShareRecipePacket(ResourceLocation recipeTypeUid, Tag recipeTag, L
         final ICodecHelper codecHelper = jeiHelpers.getCodecHelper();
 
         for (final IRecipeSlotView slotView : slotsView.getSlotViews()) {
-            slotView.getDisplayedIngredient().ifPresent(typed -> {
-                final Tag ingredientTag = codecHelper.getTypedIngredientCodec()
+            slotView.getDisplayedIngredient().flatMap(typed -> codecHelper.getTypedIngredientCodec()
                     .codec()
                     .encodeStart(NbtOps.INSTANCE, typed)
-                    .getOrThrow(error -> new IllegalStateException("Failed to encode JEI focus ingredient: " + error));
-
-                result.add(new FocusPayload(slotView.getRole(), ingredientTag));
-            });
+                    .resultOrPartial(error ->
+                            Constants.LOG.warn(
+                                    "Failed to encode JEI focus ingredient for role {}: {}",
+                                    slotView.getRole(),
+                                    error
+                            )
+                    )).ifPresent(ingredientTag -> result.add(new FocusPayload(slotView.getRole(), ingredientTag)));
         }
 
         return List.copyOf(result);
@@ -155,5 +157,12 @@ public record ShareRecipePacket(ResourceLocation recipeTypeUid, Tag recipeTag, L
 
         LAST_SHARE_TIMES.put(playerId, now);
         return false;
+    }
+    public static ShareRecipePacket encodeById(final ResourceLocation categoryId,
+                                               final ResourceLocation recipeId,
+                                               @Nullable final Player player) {
+        final CompoundTag idTag = new CompoundTag();
+        idTag.putString("recipe_id", recipeId.toString());
+        return new ShareRecipePacket(categoryId, wrapPayload("by_id", idTag), List.of(), getSharerName(player));
     }
 }

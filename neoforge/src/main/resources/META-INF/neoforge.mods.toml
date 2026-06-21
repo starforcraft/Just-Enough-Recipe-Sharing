@@ -15,9 +15,13 @@ description='''${mod_description}'''
 [[mixins]]
 config="${mod_id}.mixins.json"
 
+[[mixins]]
+config="${mod_id}.neoforge.mixins.json"
+requiredMods=["emi"]
+
 [[dependencies.${mod_id}]]
     modId="jei"
-    type="required"
+    type="optional"
     versionRange="[${jei_version_min},)"
     ordering="NONE"
     side="BOTH"
@@ -35,3 +39,10 @@ config="${mod_id}.mixins.json"
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="emi"
+type="optional"
+versionRange="*"
+ordering="NONE"
+side="CLIENT"

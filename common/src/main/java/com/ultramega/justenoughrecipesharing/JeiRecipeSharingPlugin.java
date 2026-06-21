@@ -1,6 +1,7 @@
 package com.ultramega.justenoughrecipesharing;
 
 import com.ultramega.justenoughrecipesharing.client.ClientRecipeShareManager;
+import com.ultramega.justenoughrecipesharing.platform.Services;
 import com.ultramega.justenoughrecipesharing.recipes.RecipeShareButtonController;
 
 import java.util.List;
@@ -20,6 +21,9 @@ public class JeiRecipeSharingPlugin implements IModPlugin {
 
     @Override
     public void registerAdvanced(final IAdvancedRegistration registration) {
+        if (Services.PLATFORM.isModLoaded("emi")) {
+            return;
+        }
         registration.addRecipeButtonFactory(new IRecipeButtonControllerFactory() {
             @Override
             public <T> IIconButtonController createButtonController(final IRecipeLayoutDrawable<T> recipeLayoutDrawable) {

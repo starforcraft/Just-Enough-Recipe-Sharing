@@ -16,22 +16,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
 
-    @Inject(method = "mouseClicked(DDI)Z", at = @At("HEAD"))
+    @Inject(method = "mouseClicked(DDI)Z", at = @At("HEAD"), cancellable = true)
     private void mouseClicked(double mouseX, double mouseY, int button,
                               CallbackInfoReturnable<Boolean> cir) {
         if (button != 0) return;
 
         final Minecraft mc = Minecraft.getInstance();
-
         final double localX = mouseX / mc.options.chatScale().get() - 4.0;
         final double localY = mouseY / mc.options.chatScale().get();
 
         final UUID recipeId = ClientChatRecipeInteraction.findRecipeAt(localX, localY);
         if (recipeId == null) return;
 
+        if (ClientRecipeShareManager.openEmiRecipe(recipeId)) {
+            cir.setReturnValue(true);
+            return;
+        }
+
         final ClientRecipeShareManager.SharedRecipeDrawable<?> shared = ClientRecipeShareManager.get(recipeId);
         if (shared == null) return;
 
         JeiRecipeSharingPlugin.openSharedRecipe(shared);
+        cir.setReturnValue(true);
     }
 }

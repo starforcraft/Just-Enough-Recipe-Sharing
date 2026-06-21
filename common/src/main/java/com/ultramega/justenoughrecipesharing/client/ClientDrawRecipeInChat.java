@@ -1,6 +1,9 @@
 package com.ultramega.justenoughrecipesharing.client;
 
+import com.ultramega.justenoughrecipesharing.emi.EmiRecipeDrawable;
+import com.ultramega.justenoughrecipesharing.emi.EmiRecipeShareHandler;
 import com.ultramega.justenoughrecipesharing.mixin.InvokerChatComponent;
+import com.ultramega.justenoughrecipesharing.platform.Services;
 import com.ultramega.justenoughrecipesharing.recipes.RecipeChatLookup;
 
 import java.util.Collections;
@@ -63,35 +66,63 @@ public final class ClientDrawRecipeInChat {
             return;
         }
         final ClientRecipeShareManager.SharedRecipeDrawable<?> shared = ClientRecipeShareManager.get(id);
-        if (shared == null) {
-            return;
+        if (shared != null) {
+            final IRecipeLayoutDrawable<?> drawable = shared.drawable();
+            final int x = mc.font.width(" ");
+            final int y = (int) textTop - drawable.getRect().getHeight()
+                    + mc.font.lineHeight / 2 + spacerIndexFromBottom * mc.font.lineHeight;
+
+            final boolean isChatFocused = mc.screen instanceof ChatScreen;
+            final int mouseX = isChatFocused ? getGuiMouseX(mc) : Integer.MIN_VALUE;
+            final int mouseY = isChatFocused ? getGuiMouseY(mc) : Integer.MIN_VALUE;
+
+            drawable.setPosition(x, y);
+            ClientChatRecipeInteraction.add(message, id, drawable.getRectWithBorder());
+
+            final double scale = mc.options.chatScale().get();
+            final int visibleHeight = Mth.floor((float) ((InvokerChatComponent) mc.gui.getChat()).jers$getHeight() / (float) scale);
+            final int chatBottom = Mth.floor((float) (mc.getWindow().getGuiScaledHeight() - 40) / (float) scale);
+            final int chatTop = chatBottom - visibleHeight;
+
+            graphics.enableScissor(-4, chatTop, ((InvokerChatComponent) mc.gui.getChat()).jers$getWidth() + 4, chatBottom);
+            drawable.drawRecipe(graphics, mouseX, mouseY);
+            drawable.drawOverlays(graphics, mouseX, mouseY);
+            graphics.disableScissor();
+
+        } else if (Services.PLATFORM.isModLoaded("emi")) {
+            final EmiRecipeDrawable emiDrawable = EmiRecipeShareHandler.get(id);
+            if (emiDrawable == null) return;
+
+            final int x = mc.font.width(" ");
+            final int y = (int) textTop - emiDrawable.getHeight()
+                    + mc.font.lineHeight / 2 + spacerIndexFromBottom * mc.font.lineHeight;
+
+            final boolean isChatFocused = mc.screen instanceof ChatScreen;
+            final int mouseX = isChatFocused ? getGuiMouseX(mc) : Integer.MIN_VALUE;
+            final int mouseY = isChatFocused ? getGuiMouseY(mc) : Integer.MIN_VALUE;
+
+
+            emiDrawable.setPosition(x, y);
+            ClientChatRecipeInteraction.add(message, id, emiDrawable.getRectWithBorder());
+
+            final double scale = mc.options.chatScale().get();
+            final int chatMouseX = isChatFocused
+                    ? (int) (getGuiMouseX(mc) / scale)
+                    : Integer.MIN_VALUE;
+            final int chatMouseY = isChatFocused
+                    ? (int) (getGuiMouseY(mc) / scale)
+                    : Integer.MIN_VALUE;
+            final int visibleHeight = Mth.floor((float) ((InvokerChatComponent) mc.gui.getChat()).jers$getHeight() / (float) scale);
+            final int chatBottom = Mth.floor((float) (mc.getWindow().getGuiScaledHeight() - 40) / (float) scale);
+            final int chatTop = chatBottom - visibleHeight;
+
+            graphics.enableScissor(-4, chatTop, ((InvokerChatComponent) mc.gui.getChat()).jers$getWidth() + 4, chatBottom);
+            emiDrawable.draw(graphics, chatMouseX, chatMouseY);
+            graphics.disableScissor();
+            if (isChatFocused) {
+                emiDrawable.drawTooltip(graphics, chatMouseX, chatMouseY, mouseX, mouseY);
+            }
         }
-
-        final IRecipeLayoutDrawable<?> drawable = shared.drawable();
-
-        final int x = mc.font.width(" ");
-        final int y = (int) textTop - drawable.getRect().getHeight() + mc.font.lineHeight / 2 + spacerIndexFromBottom * mc.font.lineHeight;
-
-        final boolean isChatFocused = mc.screen instanceof ChatScreen;
-        final int mouseX = isChatFocused ? getGuiMouseX(mc) : Integer.MIN_VALUE;
-        final int mouseY = isChatFocused ? getGuiMouseY(mc) : Integer.MIN_VALUE;
-
-        drawable.setPosition(x, y);
-        ClientChatRecipeInteraction.add(message, id, drawable.getRectWithBorder());
-
-        final double scale = mc.options.chatScale().get();
-
-        final int visibleHeight = Mth.floor((float) ((InvokerChatComponent) mc.gui.getChat()).jers$getHeight() / (float) scale);
-        final int chatBottom = Mth.floor((float) (Minecraft.getInstance().getWindow().getGuiScaledHeight() - 40) / (float) scale);
-        final int chatTop = chatBottom - visibleHeight;
-
-        final int clipLeft = -4;
-        final int clipRight = ((InvokerChatComponent) mc.gui.getChat()).jers$getWidth() + 4;
-
-        graphics.enableScissor(clipLeft, chatTop, clipRight, chatBottom);
-        drawable.drawRecipe(graphics, mouseX, mouseY);
-        drawable.drawOverlays(graphics, mouseX, mouseY);
-        graphics.disableScissor();
     }
 
     private static int getGuiMouseX(final Minecraft mc) {

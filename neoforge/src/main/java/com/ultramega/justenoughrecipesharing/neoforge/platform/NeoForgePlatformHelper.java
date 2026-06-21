@@ -24,4 +24,9 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     public Supplier<Config> getConfig() {
         return () -> ConfigImpl.INSTANCE;
     }
+
+    @Override
+    public boolean isModLoaded(final String modId) {
+        return net.neoforged.fml.ModList.get().isLoaded(modId);
+    }
 }

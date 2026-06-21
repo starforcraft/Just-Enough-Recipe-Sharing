@@ -1,5 +1,6 @@
 package com.ultramega.justenoughrecipesharing.fabric;
 
+import com.ultramega.justenoughrecipesharing.emi.PlatformHooks;
 import com.ultramega.justenoughrecipesharing.network.ShareRecipePacket;
 
 import net.fabricmc.api.ModInitializer;
@@ -12,6 +13,7 @@ public class ModInitializerImpl implements ModInitializer {
         ConfigImpl.register();
         this.registerPackets();
         this.registerPacketHandlers();
+        PlatformHooks.setEmiTooltipRenderer(new FabricEmiTooltipRenderer());
     }
 
     private void registerPackets() {

@@ -1,5 +1,6 @@
 package com.ultramega.justenoughrecipesharing.neoforge;
 
+import com.ultramega.justenoughrecipesharing.emi.PlatformHooks;
 import com.ultramega.justenoughrecipesharing.neoforge.platform.ConfigImpl;
 import com.ultramega.justenoughrecipesharing.network.ShareRecipePacket;
 
@@ -25,6 +26,7 @@ public class ModInitializerImpl {
         }
 
         eventBus.addListener(this::registerPackets);
+        PlatformHooks.setEmiTooltipRenderer(new NeoForgeEmiTooltipRenderer());
     }
 
     private void registerPackets(final RegisterPayloadHandlersEvent event) {

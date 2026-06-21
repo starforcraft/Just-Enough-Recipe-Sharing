@@ -14,4 +14,5 @@ public interface IPlatformHelper {
     <T extends CustomPacketPayload> void sendPacketToAllPlayers(@Nullable MinecraftServer server, T packet);
 
     Supplier<Config> getConfig();
+    boolean isModLoaded(String modId);
 }
