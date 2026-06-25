@@ -4,5 +4,7 @@
   "misc.justenoughrecipesharing.unknown": "Unknown",
   "misc.justenoughrecipesharing.share_cooldown": "Please wait %s second(s) before sharing another recipe.",
   "text.autoconfig.justenoughrecipesharing.option.showSharedRecipesInChat": "Show shared recipes in chat",
-  "text.autoconfig.justenoughrecipesharing.option.showSharedRecipesInChat.@Tooltip": "Show a chat message when a recipe is shared"
+  "text.autoconfig.justenoughrecipesharing.option.showSharedRecipesInChat.@Tooltip": "Show a chat message when a recipe is shared",
+  "text.autoconfig.justenoughrecipesharing.option.shareCooldown": "Recipe share cooldown in milliseconds",
+  "text.autoconfig.justenoughrecipesharing.option.shareCooldown.@Tooltip": "The time a player has to wait after sharing a recipe in chat"
 }

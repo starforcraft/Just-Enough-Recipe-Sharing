@@ -11,7 +11,7 @@ import java.util.UUID;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -47,7 +47,8 @@ public final class ClientDrawRecipeInChat {
         }
 
         final Minecraft mc = Minecraft.getInstance();
-        final RecipeChatLookup lookup = (RecipeChatLookup) mc.gui.getChat();
+        final ChatComponent chat = mc.gui.hud.getChat();
+        final RecipeChatLookup lookup = (RecipeChatLookup) chat;
 
         final Integer spacerIndexFromBottom = lookup.jers$getSpacerIndexFromBottom(line);
         if (spacerIndexFromBottom == null) {
@@ -71,7 +72,7 @@ public final class ClientDrawRecipeInChat {
         final int x = mc.font.width(" ");
         final int y = (int) textTop - drawable.getRect().getHeight() + mc.font.lineHeight / 2 + spacerIndexFromBottom * mc.font.lineHeight;
 
-        final boolean isChatFocused = mc.screen instanceof ChatScreen;
+        final boolean isChatFocused = chat.isChatFocused();
         final int mouseX = isChatFocused ? getGuiMouseX(mc) : Integer.MIN_VALUE;
         final int mouseY = isChatFocused ? getGuiMouseY(mc) : Integer.MIN_VALUE;
 
@@ -80,12 +81,12 @@ public final class ClientDrawRecipeInChat {
 
         final double scale = mc.options.chatScale().get();
 
-        final int visibleHeight = Mth.floor((float) ((InvokerChatComponent) mc.gui.getChat()).jers$getHeight() / (float) scale);
+        final int visibleHeight = Mth.floor((float) ((InvokerChatComponent) chat).jers$getHeight() / (float) scale);
         final int chatBottom = Mth.floor((float) (graphics.guiHeight() - 40) / (float) scale);
         final int chatTop = chatBottom - visibleHeight;
 
         final int clipLeft = -4;
-        final int clipRight = ((InvokerChatComponent) mc.gui.getChat()).jers$getWidth() + 4;
+        final int clipRight = ((InvokerChatComponent) chat).jers$getWidth() + 4;
 
         graphics.enableScissor(clipLeft, chatTop, clipRight, chatBottom);
         drawable.drawRecipe(graphics, mouseX, mouseY);

@@ -1,6 +1,7 @@
 package com.ultramega.justenoughrecipesharing.neoforge.platform;
 
-import com.ultramega.justenoughrecipesharing.Config;
+import com.ultramega.justenoughrecipesharing.ClientConfig;
+import com.ultramega.justenoughrecipesharing.ServerConfig;
 import com.ultramega.justenoughrecipesharing.platform.services.IPlatformHelper;
 
 import java.util.function.Supplier;
@@ -22,7 +23,12 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public Supplier<Config> getConfig() {
-        return () -> ConfigImpl.INSTANCE;
+    public Supplier<ClientConfig> getClientConfig() {
+        return () -> ClientConfigImpl.INSTANCE;
+    }
+
+    @Override
+    public Supplier<ServerConfig> getServerConfig() {
+        return () -> ServerConfigImpl.INSTANCE;
     }
 }

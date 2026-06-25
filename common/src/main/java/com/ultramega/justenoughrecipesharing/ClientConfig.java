@@ -1,5 +1,5 @@
 package com.ultramega.justenoughrecipesharing;
 
-public interface Config {
+public interface ClientConfig {
     boolean showSharedRecipesInChat();
 }

@@ -1,7 +1,7 @@
 package com.ultramega.justenoughrecipesharing.fabric.platform;
 
-import com.ultramega.justenoughrecipesharing.Config;
-import com.ultramega.justenoughrecipesharing.fabric.ConfigImpl;
+import com.ultramega.justenoughrecipesharing.ClientConfig;
+import com.ultramega.justenoughrecipesharing.ServerConfig;
 import com.ultramega.justenoughrecipesharing.platform.services.IPlatformHelper;
 
 import java.util.function.Supplier;
@@ -27,7 +27,12 @@ public class FabricPlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public Supplier<Config> getConfig() {
-        return ConfigImpl::get;
+    public Supplier<ClientConfig> getClientConfig() {
+        return ClientConfigImpl::get;
+    }
+
+    @Override
+    public Supplier<ServerConfig> getServerConfig() {
+        return ServerConfigImpl::get;
     }
 }

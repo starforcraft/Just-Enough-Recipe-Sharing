@@ -1,16 +1,16 @@
 package com.ultramega.justenoughrecipesharing.neoforge.platform;
 
-import com.ultramega.justenoughrecipesharing.Config;
+import com.ultramega.justenoughrecipesharing.ClientConfig;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-public final class ConfigImpl implements Config {
-    public static final ConfigImpl INSTANCE = new ConfigImpl();
+public final class ClientConfigImpl implements ClientConfig {
+    public static final ClientConfigImpl INSTANCE = new ClientConfigImpl();
 
     private final ModConfigSpec spec;
     private final ModConfigSpec.ConfigValue<Boolean> showSharedRecipesInChat;
 
-    private ConfigImpl() {
+    private ClientConfigImpl() {
         final ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
         this.showSharedRecipesInChat = builder

@@ -49,7 +49,7 @@ public final class ClientRecipeShareManager {
 
     public static void receive(final ShareRecipePacket payload, final Player player) {
         Minecraft.getInstance().execute(() -> {
-            if (!Services.PLATFORM.getConfig().get().showSharedRecipesInChat()) {
+            if (!Services.PLATFORM.getClientConfig().get().showSharedRecipesInChat()) {
                 return;
             }
 

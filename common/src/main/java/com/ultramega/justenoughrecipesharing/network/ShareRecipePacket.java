@@ -50,7 +50,6 @@ public record ShareRecipePacket(Identifier recipeTypeUid, Tag recipeTag, List<Fo
 
     private static final String KIND_NORMAL = "normal";
 
-    private static final long SHARE_COOLDOWN_MILLIS = 3_000L;
     private static final Map<UUID, Long> LAST_SHARE_TIMES = new ConcurrentHashMap<>();
 
     @Override
@@ -140,14 +139,15 @@ public record ShareRecipePacket(Identifier recipeTypeUid, Tag recipeTag, List<Fo
     private static boolean isOnCooldown(final Player player) {
         final UUID playerId = player.getUUID();
         final long now = System.currentTimeMillis();
+        final long shareCooldown = Services.PLATFORM.getServerConfig().get().shareCooldown();
 
-        LAST_SHARE_TIMES.entrySet().removeIf(entry -> now - entry.getValue() >= SHARE_COOLDOWN_MILLIS);
+        LAST_SHARE_TIMES.entrySet().removeIf(entry -> now - entry.getValue() >= shareCooldown);
 
         final Long lastShareTime = LAST_SHARE_TIMES.get(playerId);
         if (lastShareTime != null) {
             final long elapsed = now - lastShareTime;
-            if (elapsed < SHARE_COOLDOWN_MILLIS) {
-                final long remainingSeconds = (SHARE_COOLDOWN_MILLIS - elapsed + 999L) / 1_000L;
+            if (elapsed < shareCooldown) {
+                final long remainingSeconds = (shareCooldown - elapsed + 999L) / 1_000L;
                 player.sendSystemMessage(Component.translatable("misc.justenoughrecipesharing.share_cooldown", remainingSeconds));
                 return true;
             }

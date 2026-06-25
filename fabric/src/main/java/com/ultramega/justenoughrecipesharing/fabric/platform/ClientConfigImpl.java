@@ -1,6 +1,6 @@
-package com.ultramega.justenoughrecipesharing.fabric;
+package com.ultramega.justenoughrecipesharing.fabric.platform;
 
-import com.ultramega.justenoughrecipesharing.Config;
+import com.ultramega.justenoughrecipesharing.ClientConfig;
 import com.ultramega.justenoughrecipesharing.Constants;
 
 import me.shedaniel.autoconfig.AutoConfig;
@@ -8,17 +8,17 @@ import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 import me.shedaniel.autoconfig.serializer.JanksonConfigSerializer;
 
-@me.shedaniel.autoconfig.annotation.Config(name = Constants.MOD_ID)
-public final class ConfigImpl implements ConfigData, Config {
+@me.shedaniel.autoconfig.annotation.Config(name = Constants.MOD_ID + "-client")
+public final class ClientConfigImpl implements ConfigData, ClientConfig {
     @ConfigEntry.Gui.Tooltip
     public boolean showSharedRecipesInChat = true;
 
     public static void register() {
-        AutoConfig.register(ConfigImpl.class, JanksonConfigSerializer::new);
+        AutoConfig.register(ClientConfigImpl.class, JanksonConfigSerializer::new);
     }
 
-    public static ConfigImpl get() {
-        return AutoConfig.getConfigHolder(ConfigImpl.class).getConfig();
+    public static ClientConfigImpl get() {
+        return AutoConfig.getConfigHolder(ClientConfigImpl.class).getConfig();
     }
 
     @Override

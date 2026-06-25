@@ -1,5 +1,7 @@
 package com.ultramega.justenoughrecipesharing.fabric;
 
+import com.ultramega.justenoughrecipesharing.fabric.platform.ClientConfigImpl;
+
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 import me.shedaniel.autoconfig.AutoConfigClient;
@@ -10,6 +12,6 @@ import net.fabricmc.api.Environment;
 public class ModMenuApiImpl implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        return parent -> AutoConfigClient.getConfigScreen(ConfigImpl.class, parent).get();
+        return parent -> AutoConfigClient.getConfigScreen(ClientConfigImpl.class, parent).get();
     }
 }

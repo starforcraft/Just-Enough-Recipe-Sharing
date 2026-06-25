@@ -1,6 +1,7 @@
 package com.ultramega.justenoughrecipesharing.platform.services;
 
-import com.ultramega.justenoughrecipesharing.Config;
+import com.ultramega.justenoughrecipesharing.ClientConfig;
+import com.ultramega.justenoughrecipesharing.ServerConfig;
 
 import java.util.function.Supplier;
 
@@ -13,5 +14,7 @@ public interface IPlatformHelper {
 
     <T extends CustomPacketPayload> void sendPacketToAllPlayers(@Nullable MinecraftServer server, T packet);
 
-    Supplier<Config> getConfig();
+    Supplier<ClientConfig> getClientConfig();
+
+    Supplier<ServerConfig> getServerConfig();
 }
