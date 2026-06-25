@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import javax.annotation.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -21,8 +22,8 @@ import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
+import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.vanilla.IJeiFuelingRecipe;
 import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.common.Internal;
@@ -32,7 +33,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 public final class ClientRecipeShareManager {
     private static final int MAX_SHARED_RECIPES = 50;
@@ -57,12 +57,12 @@ public final class ClientRecipeShareManager {
             final IJeiHelpers jeiHelpers = runtime.getJeiHelpers();
             final IRecipeManager recipeManager = runtime.getRecipeManager();
             final ICodecHelper codecHelper = runtime.getJeiHelpers().getCodecHelper();
-            final Optional<IRecipeType<?>> recipeTypeOpt = runtime.getJeiHelpers().getRecipeType(payload.recipeTypeUid());
+            final Optional<RecipeType<?>> recipeTypeOpt = runtime.getJeiHelpers().getRecipeType(payload.recipeTypeUid());
             if (recipeTypeOpt.isEmpty()) {
                 return;
             }
 
-            final IRecipeType<?> recipeType = recipeTypeOpt.get();
+            final RecipeType<?> recipeType = recipeTypeOpt.get();
             final IRecipeCategory<?> category = recipeManager.getRecipeCategory(recipeType);
             final Object recipe;
 

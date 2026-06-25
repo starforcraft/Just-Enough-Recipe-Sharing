@@ -1,4 +1,7 @@
-@NullMarked
+@ParametersAreNonnullByDefault
+@FieldsAndMethodsAreNonnullByDefault
 package com.ultramega.justenoughrecipesharing.recipes;
 
-import org.jspecify.annotations.NullMarked;
+import com.ultramega.justenoughrecipesharing.FieldsAndMethodsAreNonnullByDefault;
+
+import javax.annotation.ParametersAreNonnullByDefault;

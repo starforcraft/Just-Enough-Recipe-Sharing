@@ -12,6 +12,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import static com.ultramega.justenoughrecipesharing.Constants.MOD_ID;
@@ -20,7 +21,7 @@ import static com.ultramega.justenoughrecipesharing.Constants.MOD_ID;
 public class ModInitializerImpl {
     public ModInitializerImpl(final IEventBus eventBus, final ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, ConfigImpl.INSTANCE.getSpec());
-        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+        if (FMLEnvironment.dist == Dist.CLIENT) {
             modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         }
 
@@ -33,8 +34,10 @@ public class ModInitializerImpl {
         registrar.playBidirectional(
             ShareRecipePacket.TYPE,
             ShareRecipePacket.STREAM_CODEC,
-            (packet, ctx) -> ShareRecipePacket.handleServer(packet, ctx.player(),null),
-            (packet, ctx) -> ShareRecipePacket.handleClient(packet, ctx::player)
+            new DirectionalPayloadHandler<>(
+                (packet, ctx) -> ShareRecipePacket.handleServer(packet, ctx.player(), null),
+                (packet, ctx) -> ShareRecipePacket.handleClient(packet, ctx::player)
+            )
         );
     }
 }

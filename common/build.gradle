@@ -11,12 +11,17 @@ neoForge {
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
+
+    parchment {
+        minecraftVersion = "${minecraft_version}"
+        mappingsVersion = "${parchment_mapping_version}"
+    }
 }
 
 dependencies {
-    compileOnly "org.spongepowered:mixin:0.8.5"
-    compileOnly "io.github.llamalad7:mixinextras-common:0.3.5"
-    annotationProcessor "io.github.llamalad7:mixinextras-common:0.3.5"
+    compileOnly "net.fabricmc:sponge-mixin:0.15.0+mixin.0.8.7"
+    compileOnly "io.github.llamalad7:mixinextras-common:0.4.0"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:0.4.0"
 
     implementation "mezz.jei:jei-${jei_minecraft}-common:${jei_version}"
 }

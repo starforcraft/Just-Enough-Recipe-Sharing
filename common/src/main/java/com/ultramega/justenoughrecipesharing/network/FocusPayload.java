@@ -28,10 +28,11 @@ public record FocusPayload(RecipeIngredientRole role, Tag ingredientTag) {
             throw new IllegalStateException("Expected FocusPayload to be a CompoundTag");
         }
 
-        final RecipeIngredientRole role = RecipeIngredientRole.valueOf(
-            tag.getString(ROLE_KEY)
-                .orElseThrow(() -> new IllegalStateException("Missing focus role"))
-        );
+        final String roleKey = tag.getString(ROLE_KEY);
+        if (roleKey.trim().isEmpty()) {
+            throw new IllegalStateException("Missing focus role");
+        }
+        final RecipeIngredientRole role = RecipeIngredientRole.valueOf(roleKey);
 
         final Tag ingredientTag = tag.get(INGREDIENT_KEY);
         if (ingredientTag == null) {

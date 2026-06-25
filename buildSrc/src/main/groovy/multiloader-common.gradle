@@ -59,6 +59,7 @@ processResources {
             'group'                        : project.group,
             'minecraft_version'            : minecraft_version,
             'minecraft_version_range'      : minecraft_version_range,
+            'parchment_mapping_version'    : parchment_mapping_version,
             'neo_form_version'             : neo_form_version,
             'neo_version'                  : neo_version,
             'neo_version_range'            : neo_version_range,

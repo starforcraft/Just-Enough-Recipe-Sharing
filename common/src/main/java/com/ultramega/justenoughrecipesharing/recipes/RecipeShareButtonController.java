@@ -17,10 +17,10 @@ import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class RecipeShareButtonController<T> implements IIconButtonController {
-    private static final Identifier TEXTURE = Constants.modLoc("textures/gui/icons/share.png");
+    private static final ResourceLocation TEXTURE = Constants.modLoc("textures/gui/icons/share.png");
 
     private final IJeiHelpers jeiHelpers;
     private final IRecipeLayoutDrawable<T> recipeLayoutDrawable;
@@ -54,7 +54,7 @@ public class RecipeShareButtonController<T> implements IIconButtonController {
 
         final IRecipeCategory<T> category = this.recipeLayoutDrawable.getRecipeCategory();
         final T recipe = this.recipeLayoutDrawable.getRecipe();
-        final Identifier recipeTypeUid = category.getRecipeType().getUid();
+        final ResourceLocation recipeTypeUid = category.getRecipeType().getUid();
         final List<FocusPayload> focuses = ShareRecipePacket.captureDisplayedFocuses(this.recipeLayoutDrawable.getRecipeSlotsView(), this.jeiHelpers);
 
         final var packet = ShareRecipePacket.encode(this.jeiHelpers, category, recipeTypeUid, recipe, focuses, Minecraft.getInstance().player);

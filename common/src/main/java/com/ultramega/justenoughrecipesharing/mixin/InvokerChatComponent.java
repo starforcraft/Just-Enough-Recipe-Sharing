@@ -6,9 +6,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(ChatComponent.class)
 public interface InvokerChatComponent {
-    @Invoker(value = "getLineHeight", remap = false)
-    int jers$getLineHeight();
-
     @Invoker(value = "getWidth", remap = false)
     int jers$getWidth();
 
