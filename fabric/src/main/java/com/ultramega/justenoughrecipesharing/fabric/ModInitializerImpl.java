@@ -15,8 +15,8 @@ public class ModInitializerImpl implements ModInitializer {
     }
 
     private void registerPackets() {
-        PayloadTypeRegistry.clientboundPlay().register(ShareRecipePacket.TYPE, ShareRecipePacket.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(ShareRecipePacket.TYPE, ShareRecipePacket.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(ShareRecipePacket.TYPE, ShareRecipePacket.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(ShareRecipePacket.TYPE, ShareRecipePacket.STREAM_CODEC);
     }
 
     private void registerPacketHandlers() {
