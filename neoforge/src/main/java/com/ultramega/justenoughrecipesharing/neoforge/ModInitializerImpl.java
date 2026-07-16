@@ -33,7 +33,7 @@ public class ModInitializerImpl {
         registrar.playBidirectional(
             ShareRecipePacket.TYPE,
             ShareRecipePacket.STREAM_CODEC,
-            (packet, ctx) -> ShareRecipePacket.handleServer(packet, ctx.player(),null),
+            (packet, ctx) -> ShareRecipePacket.handleServer(packet, ctx.player(), null),
             (packet, ctx) -> ShareRecipePacket.handleClient(packet, ctx::player)
         );
     }
