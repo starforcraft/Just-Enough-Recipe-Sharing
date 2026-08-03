@@ -9,6 +9,6 @@
     "InvokerChatComponent"
   ],
   "client": [
-    "ChatScreenMixin"
+    "client.ChatScreenMixin"
   ]
 }

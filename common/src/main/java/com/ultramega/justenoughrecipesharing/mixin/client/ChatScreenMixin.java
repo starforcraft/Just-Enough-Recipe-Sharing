@@ -1,4 +1,4 @@
-package com.ultramega.justenoughrecipesharing.mixin;
+package com.ultramega.justenoughrecipesharing.mixin.client;
 
 import com.ultramega.justenoughrecipesharing.JeiRecipeSharingPlugin;
 import com.ultramega.justenoughrecipesharing.client.ClientChatRecipeInteraction;
