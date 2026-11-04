@@ -16,6 +16,7 @@ import mezz.jei.api.gui.inputs.IJeiUserInput;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -24,11 +25,15 @@ public class RecipeShareButtonController<T> implements IIconButtonController {
 
     private final IJeiHelpers jeiHelpers;
     private final IRecipeLayoutDrawable<T> recipeLayoutDrawable;
+    private final Tag recipeTag;
     private final IDrawableStatic icon;
 
-    public RecipeShareButtonController(final IJeiHelpers jeiHelpers, final IRecipeLayoutDrawable<T> recipeLayoutDrawable) {
+    public RecipeShareButtonController(final IJeiHelpers jeiHelpers,
+                                       final IRecipeLayoutDrawable<T> recipeLayoutDrawable,
+                                       final Tag recipeTag) {
         this.jeiHelpers = jeiHelpers;
         this.recipeLayoutDrawable = recipeLayoutDrawable;
+        this.recipeTag = recipeTag;
         this.icon = jeiHelpers.getGuiHelper()
             .drawableBuilder(TEXTURE, 0, 0, 9, 9)
             .setTextureSize(9, 9)
@@ -53,14 +58,11 @@ public class RecipeShareButtonController<T> implements IIconButtonController {
         }
 
         final IRecipeCategory<T> category = this.recipeLayoutDrawable.getRecipeCategory();
-        final T recipe = this.recipeLayoutDrawable.getRecipe();
         final ResourceLocation recipeTypeUid = category.getRecipeType().getUid();
         final List<FocusPayload> focuses = ShareRecipePacket.captureDisplayedFocuses(this.recipeLayoutDrawable.getRecipeSlotsView(), this.jeiHelpers);
 
-        final var packet = ShareRecipePacket.encode(this.jeiHelpers, category, recipeTypeUid, recipe, focuses, Minecraft.getInstance().player);
-        if (packet != null) {
-            Services.PLATFORM.sendPacketToServer(packet);
-        }
+        final var packet = ShareRecipePacket.fromEncodedTag(recipeTypeUid, this.recipeTag, focuses, Minecraft.getInstance().player);
+        Services.PLATFORM.sendPacketToServer(packet);
         return true;
     }
 }
