@@ -18,13 +18,11 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import static com.ultramega.justenoughrecipesharing.network.ShareRecipePacket.DATA_KEY;
 import static com.ultramega.justenoughrecipesharing.network.ShareRecipePacket.KIND_KEY;
-import static com.ultramega.justenoughrecipesharing.network.ShareRecipePacket.getSharerName;
 import static com.ultramega.justenoughrecipesharing.network.ShareRecipePacket.wrapPayload;
 
 public record FuelPayload(List<ItemStack> inputs, int burnTime) {
@@ -34,11 +32,10 @@ public record FuelPayload(List<ItemStack> inputs, int burnTime) {
     private static final String KIND_FUEL = "fuel";
 
     @Nullable
-    public static ShareRecipePacket encodeFuel(final IJeiHelpers jeiHelpers,
-                                               final Identifier recipeTypeUid,
-                                               final IJeiFuelingRecipe recipe,
-                                               final List<FocusPayload> focuses,
-                                               @Nullable final Player player) {
+    static Tag encodeFuelTag(final IJeiHelpers jeiHelpers,
+                             final Identifier recipeTypeUid,
+                             final IJeiFuelingRecipe recipe,
+                             final boolean logErrors) {
         final Codec<ITypedIngredient<ItemStack>> itemStackCodec = jeiHelpers.getCodecHelper()
             .getTypedIngredientCodec(VanillaTypes.ITEM_STACK);
 
@@ -47,14 +44,17 @@ public record FuelPayload(List<ItemStack> inputs, int burnTime) {
             final Optional<ITypedIngredient<ItemStack>> typedIngredient = jeiHelpers.getIngredientManager()
                 .createTypedIngredient(VanillaTypes.ITEM_STACK, input, false);
             if (typedIngredient.isEmpty()) {
-                Constants.LOG.warn("Failed to encode JEI fuel recipe {}: invalid fuel input {}", recipeTypeUid, input);
+                if (logErrors) {
+                    Constants.LOG.warn("Failed to encode JEI fuel recipe {}: invalid fuel input {}", recipeTypeUid, input);
+                }
                 return null;
             }
 
-            final DataResult<Tag> encodedInput = itemStackCodec.encodeStart(NbtOps.INSTANCE, typedIngredient.get())
-                .map(tag -> tag);
+            final DataResult<Tag> encodedInput = itemStackCodec.encodeStart(NbtOps.INSTANCE, typedIngredient.get());
             if (encodedInput.error().isPresent()) {
-                Constants.LOG.warn("Failed to encode JEI fuel recipe {} input {}: {}", recipeTypeUid, input, encodedInput.error().get().message());
+                if (logErrors) {
+                    Constants.LOG.warn("Failed to encode JEI fuel recipe {} input {}: {}", recipeTypeUid, input, encodedInput.error().get().message());
+                }
                 return null;
             }
 
@@ -64,8 +64,7 @@ public record FuelPayload(List<ItemStack> inputs, int burnTime) {
         final CompoundTag fuelData = new CompoundTag();
         fuelData.put(INPUTS_KEY, inputsTag);
         fuelData.putInt(BURN_TIME_KEY, recipe.getBurnTime());
-
-        return new ShareRecipePacket(recipeTypeUid, wrapPayload(KIND_FUEL, fuelData), List.copyOf(focuses), getSharerName(player));
+        return wrapPayload(KIND_FUEL, fuelData);
     }
 
     public static FuelPayload decodeFuelPayload(final ICodecHelper codecHelper, final Tag tag) {
