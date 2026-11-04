@@ -32,7 +32,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
-import static com.ultramega.justenoughrecipesharing.network.FuelPayload.encodeFuel;
+import static com.ultramega.justenoughrecipesharing.network.FuelPayload.encodeFuelTag;
 
 public record ShareRecipePacket(Identifier recipeTypeUid, Tag recipeTag, List<FocusPayload> focuses, String sharerName) implements CustomPacketPayload {
     public static final Type<ShareRecipePacket> TYPE = new Type<>(Constants.modLoc("share_recipe_data"));
@@ -58,28 +58,47 @@ public record ShareRecipePacket(Identifier recipeTypeUid, Tag recipeTag, List<Fo
     }
 
     @Nullable
-    public static <T> ShareRecipePacket encode(final IJeiHelpers jeiHelpers,
-                                               final IRecipeCategory<T> category,
-                                               final Identifier recipeTypeUid,
-                                               final T recipe,
-                                               final List<FocusPayload> focuses,
-                                               @Nullable final Player player) {
-        // Unfortunately fuel recipes need to be handled separately
-        if (recipe instanceof IJeiFuelingRecipe fuelingRecipe) {
-            return encodeFuel(jeiHelpers, recipeTypeUid, fuelingRecipe, focuses, player);
-        }
-
-        final ICodecHelper codecHelper = jeiHelpers.getCodecHelper();
-        final Codec<T> codec = category.getCodec(codecHelper, Internal.getJeiRuntime().getRecipeManager());
-
-        final DataResult<Tag> encoded = codec.encodeStart(NbtOps.INSTANCE, recipe)
-            .map(tag -> tag);
-        if (encoded.error().isPresent()) {
-            Constants.LOG.warn("Failed to encode JEI recipe {}: {}", recipeTypeUid, encoded.error().get().message());
+    public static <T> Tag encodeRecipeTag(final IJeiHelpers jeiHelpers,
+                                          final IRecipeCategory<T> category,
+                                          final Identifier recipeTypeUid,
+                                          final T recipe,
+                                          final boolean logErrors) {
+        try {
+            if (recipe instanceof IJeiFuelingRecipe fuelingRecipe) {
+                return encodeFuelTag(jeiHelpers, recipeTypeUid, fuelingRecipe, logErrors);
+            }
+            return encodeNormalRecipeTag(jeiHelpers, category, recipeTypeUid, recipe, logErrors);
+        } catch (RuntimeException e) {
+            if (logErrors) {
+                Constants.LOG.warn("Failed to encode JEI recipe {}", recipeTypeUid, e);
+            }
             return null;
         }
+    }
 
-        return new ShareRecipePacket(recipeTypeUid, wrapPayload(KIND_NORMAL, encoded.result().orElseThrow()), List.copyOf(focuses), getSharerName(player));
+    @Nullable
+    private static <T> Tag encodeNormalRecipeTag(final IJeiHelpers jeiHelpers,
+                                                 final IRecipeCategory<T> category,
+                                                 final Identifier recipeTypeUid,
+                                                 final T recipe,
+                                                 final boolean logErrors) {
+        final ICodecHelper codecHelper = jeiHelpers.getCodecHelper();
+        final Codec<T> codec = category.getCodec(codecHelper, Internal.getJeiRuntime().getRecipeManager());
+        final DataResult<Tag> encoded = codec.encodeStart(NbtOps.INSTANCE, recipe);
+        if (encoded.error().isPresent()) {
+            if (logErrors) {
+                Constants.LOG.warn("Failed to encode JEI recipe {}: {}", recipeTypeUid, encoded.error().get().message());
+            }
+            return null;
+        }
+        return encoded.result().map(tag -> wrapPayload(KIND_NORMAL, tag)).orElse(null);
+    }
+
+    public static ShareRecipePacket fromEncodedTag(final Identifier recipeTypeUid,
+                                                   final Tag recipeTag,
+                                                   final List<FocusPayload> focuses,
+                                                   @Nullable final Player player) {
+        return new ShareRecipePacket(recipeTypeUid, recipeTag.copy(), List.copyOf(focuses), getSharerName(player));
     }
 
     public static List<FocusPayload> captureDisplayedFocuses(final IRecipeSlotsView slotsView, final IJeiHelpers jeiHelpers) {
@@ -88,12 +107,16 @@ public record ShareRecipePacket(Identifier recipeTypeUid, Tag recipeTag, List<Fo
 
         for (final IRecipeSlotView slotView : slotsView.getSlotViews()) {
             slotView.getDisplayedIngredient().ifPresent(typed -> {
-                final Tag ingredientTag = codecHelper.getTypedIngredientCodec()
+                final DataResult<Tag> encodedIngredient = codecHelper.getTypedIngredientCodec()
                     .codec()
-                    .encodeStart(NbtOps.INSTANCE, typed)
-                    .getOrThrow(error -> new IllegalStateException("Failed to encode JEI focus ingredient: " + error));
+                    .encodeStart(NbtOps.INSTANCE, typed);
+                if (encodedIngredient.error().isPresent()) {
+                    Constants.LOG.warn("Skipping unencodable JEI focus ingredient (role: {}): {}",
+                        slotView.getRole(), encodedIngredient.error().get().message());
+                    return;
+                }
 
-                result.add(new FocusPayload(slotView.getRole(), ingredientTag));
+                result.add(new FocusPayload(slotView.getRole(), encodedIngredient.result().orElseThrow()));
             });
         }
 
